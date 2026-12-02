@@ -1757,6 +1757,48 @@ body.vue-mobile .ing-row > * { order: 2; }
 body.vue-mobile .ing-row > input.ing-produit, body.vue-mobile .ing-row > .icon { order: 0; }
 body.vue-mobile .ing-row > .ing-etat { order: 1; }
 body.vue-mobile .ing-etat.sugg .sugg-b { min-height: 40px; }
+/* ===== Courses : lecture simplifiée ===== */
+.cloture-carte { padding: 12px 14px; }
+.cloture-carte h2 { margin: 0 0 4px; color: var(--ok, #2e7d32); }
+.cloture-carte .listes-passees { margin: 4px 0; }
+.cloture-carte .listes-passees li { padding: 6px 0; }
+.cloture-carte .lp-coche { display: none; }
+.cc-appoint { margin: 8px 0 0; font-size: .88rem; color: var(--muted); }
+.cc-appoint .lien-cf { padding: 0; font-size: .88rem; }
+.cloture-carte + .prochaines { margin-top: 10px; }
+/* Liste en cours : l'en-tête devient deux petites lignes */
+.prochaines:not(.fini) { background: none; border: 0; padding: 0 2px; margin: 0 0 6px; }
+.prochaines:not(.fini) .pc-titre { font-size: .9rem; }
+.prochaines:not(.fini) .pc-sous { font-size: .8rem; }
+.listes-switch.seule.en-bas { justify-content: center; margin: 18px 0 4px; }
+/* Tout · Drive · Magasin sur une seule ligne */
+.lieu-filtres { flex-direction: row; gap: 6px; }
+.lieu-filtres > .lieu-tab { flex: 1; }
+.lieu-filtres .lieu-sous { flex: 2; }
+/* Compteur et barre de progression sur une ligne, filtres plus bas */
+.lieu-filtres { margin: 0 0 8px; }
+.lieu-filtres .lieu-tab { padding: 5px 8px; font-size: .8rem; white-space: nowrap; min-height: 0; }
+.lieu-filtres .lieu-tab small { font-size: .72rem; }
+.hab-pli { margin: 0; }
+.hab-pli > summary { padding: 4px 0; font-size: .85rem; }
+.shop-head { margin-top: 4px; }
+.shop-head .shop-compte { min-height: 0; padding: 0; }
+.shop-head .shop-compte .btn, .shop-head .shop-compte button { width: 36px; height: 36px; min-height: 0; padding: 0; }
+.shop-head .progress { margin: 4px 0 6px; }
+.liste-actions.en-bas { margin: 18px 0 0; justify-content: center; }
+.liste-actions.en-bas + .listes-switch.seule.en-bas { margin-top: 8px; }
+/* « Déjà à la maison » : une phrase ; rien sur une semaine faite */
+p.maison-avis { margin: 0 0 8px; padding: 8px 12px; font-size: .85rem; }
+:has(> .cloture-carte) > .maison-avis { display: none; }
+.qty-editeur { flex-wrap: wrap; }
+/* Éditeur ouvert : il passe sur sa propre ligne sous le nom (le nom garde sa largeur) */
+.shop-item > .qty-editeur { grid-column: 2 / -1; justify-content: flex-end; padding: 2px 0; }
+.shop-item .qty-editeur .qe-maison, .shop-item .qty-editeur .qe-aide, .shop-item .qty-editeur .qe-liens { text-align: right; justify-content: flex-end; }
+.qe-maison { flex-basis: 100%; border: 0; background: none; padding: 6px 0 0; text-align: left; color: var(--ok, #2e7d32); font: 700 .82rem inherit; cursor: pointer; }
+.qe-liens { flex-basis: 100%; display: flex; gap: 14px; }
+.qe-liens .qe-maison { flex-basis: auto; }
+.qe-liens .qe-maison + .qe-maison { color: var(--muted); }
+.qe-aide { flex-basis: 100%; color: var(--muted); font-size: .75rem; padding-top: 4px; }
 </style>
 
 <div id="verrou" class="verrou"></div>
@@ -2924,7 +2966,7 @@ var Moteur = (function () {
   var ID_APPAREIL = lsGet("menus-appareil") || ("app-" + Math.random().toString(36).slice(2, 10));
   lsSet("menus-appareil", ID_APPAREIL);
   var NOM_APPAREIL = lsGet("menus-appareil-nom") || "";
-  var VERSION_SITE = "2 déc. 16h";
+  var VERSION_SITE = "2 déc. 17h";
   /* Numéro de version affiché (majeur.mineur.correctif ; le .0 final est masqué). Le majeur ne change que sur décision de Yann. */
   var VERSION_APP = "1.4.3", VERSION_DATE = "28 oct. 2026";
   function libVersionApp(v) { return "V" + (v || VERSION_APP).replace(/\.0$/, ""); }
@@ -2963,6 +3005,8 @@ var Moteur = (function () {
       "Fiche recette sur iPhone : la ligne d'ingrédient en cours et ses suggestions restent visibles au-dessus du clavier, suggestions juste sous le champ Produit",
       "Fiche recette : la règle passe avant le délai ; « Seulement si imposée » n'a plus de délai à régler ; règle « 🐟 Poisson du samedi » expliquée",
       "Plat sans ingrédients complété entre-temps : la liste de courses se met à jour toute seule, comme l'onglet Menu",
+      "Onglet Courses plus simple : semaine faite → « ✓ Courses de la semaine faites » puis « Prochaines courses » ; liste en cours → en-tête réduit, filtres sur une ligne, actions rares en bas ; la liste commence plus haut",
+      "« 🏠 J'en ai déjà… » dans ✎ : marquer soi-même un article déjà à la maison (tout → coché, une partie → seul le reste est à acheter)",
       "Ajouter un article : un seul champ avec suggestions en tapant, sinon « + Ajouter » qui l'enregistre directement dans tes articles",
       "Échanger deux repas : glisse la poignée ⇅ d'un repas sur un autre (ou touche ⇅ puis l'autre repas), quand tu modifies le menu",
       "Choix au crayon ✎ : « Restaurant en famille », « Restaurant en amoureux », « Invitation »… restent proposés quand tu commences à taper",
@@ -5717,7 +5761,7 @@ var Moteur = (function () {
     return fmtQ(a, b, u);
   }
   /* Onglet Courses : ✎ ouvre un petit éditeur (− quantité + ✓) sans refaire le menu. */
-  function editeurQte(ancre, valeur, onValider) {
+  function editeurQte(ancre, valeur, onValider, extra) {
     var inp = h("input", { type: "text", class: "qty-input", value: valeur || "", placeholder: "ex. 6 tranches", "aria-label": "Quantité" });
     function pas(sens) {
       var v = inp.value.trim(), nq = nouvelleQte(v, sens);
@@ -5731,6 +5775,7 @@ var Moteur = (function () {
       h("button", { type: "button", class: "pas-btn", text: "+", "aria-label": "Plus", onclick: function () { pas(1); inp.focus(); } }),
       h("button", { type: "button", class: "pas-btn ok", text: "✓", "aria-label": "Valider la quantité", onclick: ok }));
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); ok(); } else if (e.key === "Escape") { fini = true; renderCoursesOnglet(); } });
+    if (extra) z.append(extra);
     ancre.replaceWith(z); inp.focus(); inp.select();
   }
   function stepperQte(l) {
@@ -9090,13 +9135,14 @@ var Moteur = (function () {
         h("span", { class: "lp-txt" }, h("b", { text: nomListe(x.n) }), h("small", { text: libCloture(x.fin) + " · " + nb + " article" + (nb > 1 ? "s" : "") })), iB));
     });
     return h("section", { class: "card cloture-carte" },
-      h("h2", { text: passees.length > 1 ? "Les " + passees.length + " listes de la semaine" : "Courses faites", style: "font-size:1.2rem" }),
+      h("h2", { text: passees.length > 1 ? "✓ Les " + passees.length + " listes de la semaine sont faites" : "✓ Courses de la semaine faites", style: "font-size:1.05rem" }),
       ul,
       n && !(doc.cloture && doc.cloture.le)
         ? h("div", { class: "bar" }, h("button", { type: "button", class: "btn primary", text: "Voir la liste d'appoint n°" + n + " →", onclick: function () { voirListe(id, "", false); } }))
-        : h("p", { class: "status", text: "Besoin de quelque chose en cours de semaine ? Ouvre une liste d'appoint : elle part de zéro, à part des précédentes." }),
-      n && !(doc.cloture && doc.cloture.le) ? null : h("div", { class: "bar" }, h("button", { type: "button", class: "btn primary", text: "+ Liste d'appoint", onclick: function () { nouvelleListe(id, doc); } }),
-        h("button", { type: "button", class: "lien-cf", text: "Rouvrir la dernière liste", onclick: function () { rouvrirListe(id, doc); } })));
+        : h("p", { class: "cc-appoint" }, "Il te manque quelque chose avant les prochaines courses ? ",
+            h("button", { type: "button", class: "lien-cf", text: "Faire une petite liste", onclick: function () { nouvelleListe(id, doc); } }),
+            h("span", { class: "cc-sep", text: " · " }),
+            h("button", { type: "button", class: "lien-cf cc-rouvrir", text: "rouvrir la liste", onclick: function () { rouvrirListe(id, doc); } })));
   }
   /* En-tête d'une liste d'appoint ouverte. */
   function enteteAppoint(id, doc, nbLignes) {
@@ -9163,11 +9209,17 @@ var Moteur = (function () {
   function appliquerMaison(id, doc, idx) {
     var st = stockMaisonPour(id), info = {};
     maisonVue = info;
+    var man = doc.maisonManuel || {};
+    idx.ordre.forEach(function (k) {
+      var x = man[k], l = idx.m[k];
+      if (!x || !x.qte || M.norm(x.produit || "") !== M.norm(l.produit)) return;
+      info[k] = { qte: x.qte, couvre: stockCouvre({ etat: "retire", qte: x.qte }, l.quantite), manuel: true };
+    });
     if (!st) return info;
     var deja = doc.maison || {}, patchC = {}, patchM = {}, n = 0;
     idx.ordre.forEach(function (k) {
       var l = idx.m[k], x = st.m[M.norm(l.produit)];
-      if (!x || auPlacardDoc(doc, l)) return;
+      if (!x || auPlacardDoc(doc, l) || info[k]) return;
       var couvre = stockCouvre(x, l.quantite);
       info[k] = { de: st.de, qte: x.qte, couvre: couvre };
       if (couvre && !deja[k]) { coches[k] = true; patchC[k] = true; patchM[k] = true; n++; }
@@ -9207,6 +9259,7 @@ var Moteur = (function () {
         else z.append(h("p", { class: "pc-sous", text: "Menu de la semaine suivante pas encore validé : la liste se fera avec lui." }),
           h("div", { class: "pc-ligne" }, h("span"), h("button", { type: "button", class: "btn primary pc-btn", text: "Préparer le menu →", onclick: function () { aller(nx, "prep"); } })));
       }
+      Promise.resolve().then(function () { var cc = panelCourses.querySelector(".cloture-carte"); if (cc && z.parentNode) cc.after(z); });
       if (reste) z.append(h("p", { class: "pc-plus", text: "➕ " + reste + " article" + (reste > 1 ? "s" : "") + " en plus à acheter : le menu a changé après tes courses (ci-dessous)." }));
       return z;
     }
@@ -9217,7 +9270,12 @@ var Moteur = (function () {
     if (avanceCourses && avanceCourses.de !== id && avanceCourses.suivante === id)
       tete.append(h("button", { type: "button", class: "lien-cf", text: "✓ Courses de la semaine du " + M.fr(M.fromIso(avanceCourses.de)).slice(0, 5) + " faites · revoir", onclick: function () { aller(avanceCourses.de); } }));
     // Tout est coché mais pas clôturé : la proposition de clôture remonte en haut, sous l'en-tête.
-    Promise.resolve().then(function () { var fc = panelCourses.querySelector(".fin-courses"); if (fc && tete.parentNode) tete.after(fc); });
+    Promise.resolve().then(function () {
+      var fc = panelCourses.querySelector(".fin-courses"); if (fc && tete.parentNode) tete.after(fc);
+      // Actions rares en bas de la liste : « Tout cocher / décocher / Sélectionner… », puis « + Nouvelle liste »
+      var la = panelCourses.querySelector(".shop-head > .liste-actions"); if (la && !panelCourses.querySelector(".sel-barre, .barre-selection")) { la.classList.add("en-bas"); panelCourses.append(la); }
+      var nl = panelCourses.querySelector(":scope > .listes-switch.seule"); if (nl) { nl.classList.add("en-bas"); panelCourses.append(nl); }
+    });
     return tete;
   }
   function renderCoursesOnglet() {
@@ -9258,10 +9316,10 @@ var Moteur = (function () {
     var nMaison = Object.keys(maisonInfo).filter(function (k) { return idx.m[k]; }).length;
     if (nMaison && !listeVue) {
       var mk = Object.keys(maisonInfo).filter(function (k) { return idx.m[k]; }), de0 = maisonInfo[mk[0]].de;
-      panelCourses.append(h("details", { class: "maison-avis" },
-        h("summary", null, h("b", { text: "🏠 " + nMaison + " article" + (nMaison > 1 ? "s" : "") + " déjà à la maison" }), (nMaison > 1 ? " · achetés" : " · acheté") + " pour la semaine du " + M.fr(M.fromIso(de0)).slice(0, 5) + (nMaison > 1 ? ", pas utilisés" : ", pas utilisé")),
-        h("ul", null, mk.map(function (k) { var x = maisonInfo[k], l = idx.m[k]; return h("li", null, h("b", { text: majuscule(l.produit) }), " · " + (x.couvre ? "coché d'office" : (x.qte || "une partie") + " à la maison, le reste à acheter")); })),
-        h("p", { class: "status", text: "Tu ne les as plus ? Décoche-les simplement dans la liste." })));
+      panelCourses.append(h("p", { class: "maison-avis" }, "🏠 ", h("b", { text: nMaison + " article" + (nMaison > 1 ? "s" : "") + " déjà à la maison" }),
+        mk.every(function (k) { return maisonInfo[k].couvre; })
+          ? (nMaison > 1 ? " : déjà cochés. Décoche ceux que tu n'as plus." : " : déjà coché. Décoche-le si tu ne l'as plus.")
+          : " : repéré" + (nMaison > 1 ? "s" : "") + " 🏠 dans la liste, il ne reste que le complément à acheter."));
     }
     if (listeVue) {
       lignes = lignes.filter(function (l) { return dansDe(l) === listeVue; });
@@ -9823,6 +9881,9 @@ var Moteur = (function () {
     b.addEventListener("click", function (e) {
       e.preventDefault(); e.stopPropagation();
       var doc0 = Store.menus[id], avant = (doc0.maisonPlus || {})[l.k] || "";
+      var extraM = mi.manuel ? h("span", { class: "qe-liens" },
+        h("button", { type: "button", class: "qe-maison", text: "🏠 Corriger (" + mi.qte + ")", onclick: function (e) { e.preventDefault(); e.stopPropagation(); var z = e.target.closest(".qty-editeur"), anc = h("span"); z.replaceWith(anc); editeurQte(anc, mi.qte, function (q) { poserMaisonManuel(id, l, q); }); } }),
+        h("button", { type: "button", class: "qe-maison", text: "Plus à la maison", onclick: function (e) { e.preventDefault(); e.stopPropagation(); poserMaisonManuel(id, l, ""); } })) : null;
       editeurQte(b.parentNode, avant, function (nq) {
         nq = (nq || "").trim(); if (nq === "0") nq = "";
         var patch = { maisonPlus: {} }; patch.maisonPlus[l.k] = nq || null;
@@ -9832,9 +9893,31 @@ var Moteur = (function () {
         var c = {}; c[l.k] = nq ? false : !!mi.couvre;
         if (!!coches[l.k] !== c[l.k]) { coches[l.k] = c[l.k]; ecrireCoches(id, c); }
         renderCoursesOnglet();
-      });
+      }, extraM);
     });
     return b;
+  }
+  function poserMaisonManuel(id, l, qte) {
+    var doc0 = Store.menus[id], patch = { maisonManuel: {} };
+    qte = (qte || "").trim(); if (qte === "0") qte = "";
+    patch.maisonManuel[l.k] = qte ? { produit: l.produit, qte: qte } : null;
+    if (!doc0.maisonManuel) doc0.maisonManuel = {};
+    doc0.maisonManuel[l.k] = patch.maisonManuel[l.k];
+    // Tout est à la maison → coché ; une partie → reste à prendre ; retiré → on décoche.
+    var couvre = qte ? stockCouvre({ etat: "retire", qte: qte }, l.quantite) : false, c = {};
+    c[l.k] = couvre; coches[l.k] = couvre; ecrireCoches(id, c);
+    if (doc0.maisonPlus && doc0.maisonPlus[l.k]) { patch.maisonPlus = {}; patch.maisonPlus[l.k] = null; doc0.maisonPlus[l.k] = null; }
+    fileEcriture = fileEcriture.then(function () { return Store.updateMenu(id, patch); }).catch(function () {});
+    toast(qte ? "🏠 " + l.produit + " : " + (couvre ? "déjà à la maison, coché." : qte + " à la maison, le reste à acheter.") : "🏠 " + l.produit + " : retiré de « à la maison ».");
+    renderCoursesOnglet();
+  }
+  function lienMaisonManuel(id, l) {
+    return h("button", { type: "button", class: "qe-maison", text: "🏠 J'en ai déjà…", onclick: function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var z = e.target.closest(".qty-editeur"), anc = h("span"); z.replaceWith(anc);
+      editeurQte(anc, l.quantite || "", function (q) { poserMaisonManuel(id, l, q); },
+        h("small", { class: "qe-aide", text: "Combien en as-tu déjà ? (toute la quantité = rien à acheter)" }));
+    } });
   }
   function boutonCrayonCourses(id, l) {
     var b = h("button", { type: "button", class: "qty-crayon", text: "✎", "aria-label": "Modifier la quantité de " + l.produit, title: "Modifier la quantité" });
@@ -9862,7 +9945,7 @@ var Moteur = (function () {
         }
         fileEcriture = fileEcriture.then(function () { return Store.updateMenu(id, patch); }).catch(function () {});
         renderCoursesOnglet();
-      });
+      }, l.placardN ? null : lienMaisonManuel(id, l));
     });
     return b;
   }
