@@ -1722,6 +1722,41 @@ body.edition-menu .mcell.touchable { outline: 1.5px dashed var(--line); outline-
 .ca-b:active { background: var(--accent-soft); }
 .ca-nouveau { border-style: dashed; border-color: var(--accent); }
 .ca-nouveau b { color: var(--accent-t); }
+/* Lignes cochées : on ne garde que le nom barré et la quantité */
+.shop-item.done .qty-crayon, .shop-item.done .lieu-tag, .shop-item.done .aj-x { display: none; }
+.sw-piste:has(.shop-item.done) .sw-pc { visibility: hidden; }
+.voir-coches { display: block; width: 100%; margin: 6px 0 14px; padding: 12px; border-radius: 12px; border: 1px dashed var(--line); background: none; color: var(--muted); font: 600 .9rem inherit; cursor: pointer; }
+.detail-maison { display: block; color: var(--ok, #2e7d32); font-weight: 700; font-size: .78rem; }
+body.vue-mobile .bottombar, .toast, .edition-barre { translate: 0 var(--decal-bas, 0px); }
+/* ===== En-tête compact hors Menu (iPhone) ===== */
+body.vue-mobile:not([data-onglet="prep"]) .top { min-height: 66px; padding-right: 92px; padding-bottom: 8px; border-bottom-width: 4px; }
+body.vue-mobile:not([data-onglet="prep"]) .top #range { display: none; }
+body.vue-mobile:not([data-onglet="prep"]) .top h1 { font-size: 1.75rem; line-height: 1.05; }
+body.vue-mobile:not([data-onglet="prep"]) .top > svg, body.vue-mobile:not([data-onglet="prep"]) .top svg:not(.ico) { height: 62px; width: auto; max-width: 92px; }
+body.vue-mobile:not([data-onglet="prep"]) .app { gap: 10px; }
+/* Personnage et pastille « À jour » : plus de grande ligne vide */
+body.vue-mobile:not([data-onglet="prep"]) .perso-onglet { display: none; }
+body.vue-mobile.a-perso:not([data-onglet="prep"]) #storestatus { min-height: 0; padding-right: 0; }
+body.vue-mobile:not([data-onglet="prep"]) #storestatus { margin-block: -4px; }
+/* Carte « Prochaines courses » resserrée */
+.prochaines { padding: 10px 12px; margin-bottom: 8px; }
+.prochaines .pc-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.prochaines .pc-ligne .pc-sous { margin: 0; }
+.prochaines .pc-btn { flex: none; padding: 9px 14px; min-height: 0; font-size: .9rem; }
+.prochaines.fini .bar { margin-top: 6px; }
+/* « + Nouvelle liste » discret, aligné à droite */
+.listes-switch.seule { display: flex; justify-content: flex-end; margin: -2px 0 6px; }
+.listes-switch.seule button { padding: 5px 12px; min-height: 0; font-size: .85rem; }
+/* Liste clôturée : « + Liste d'appoint » plus bas fait déjà le travail */
+:has(> .cloture-carte) > .listes-switch.seule { display: none; }
+.prochaines + .fin-courses { margin-top: 0 !important; margin-bottom: 8px !important; }
+.maison-avis { margin-bottom: 8px; padding: 8px 12px; }
+.cloture-carte { margin-top: 4px; }
+/* Ingrédients (iPhone) : suggestions juste sous le champ Produit */
+body.vue-mobile .ing-row > * { order: 2; }
+body.vue-mobile .ing-row > input.ing-produit, body.vue-mobile .ing-row > .icon { order: 0; }
+body.vue-mobile .ing-row > .ing-etat { order: 1; }
+body.vue-mobile .ing-etat.sugg .sugg-b { min-height: 40px; }
 </style>
 
 <div id="verrou" class="verrou"></div>
@@ -2889,7 +2924,7 @@ var Moteur = (function () {
   var ID_APPAREIL = lsGet("menus-appareil") || ("app-" + Math.random().toString(36).slice(2, 10));
   lsSet("menus-appareil", ID_APPAREIL);
   var NOM_APPAREIL = lsGet("menus-appareil-nom") || "";
-  var VERSION_SITE = "25 nov. 13h30";
+  var VERSION_SITE = "2 déc. 16h";
   /* Numéro de version affiché (majeur.mineur.correctif ; le .0 final est masqué). Le majeur ne change que sur décision de Yann. */
   var VERSION_APP = "1.4.3", VERSION_DATE = "28 oct. 2026";
   function libVersionApp(v) { return "V" + (v || VERSION_APP).replace(/\.0$/, ""); }
@@ -2921,7 +2956,13 @@ var Moteur = (function () {
       "Onglet Courses tourné vers les prochaines courses : pour quels repas, quand les faire ; courses de la semaine clôturées → la liste suivante s'ouvre directement",
       "Une liste clôturée ne se rouvre plus quand le menu change ; ce qui manque reste visible dans « À acheter en plus »",
       "Menu changé après les courses sans rien à racheter : « Rien à acheter en plus », les articles restent à la maison",
-      "« 🏠 Déjà à la maison » : articles achetés une semaine mais pas utilisés, cochés d'office dans la liste suivante (décochables)",
+      "« 🏠 Déjà à la maison » : articles achetés une semaine mais pas utilisés, cochés d'office dans la liste suivante (décochables) ; la quantité à la maison est affichée et ✎ ajoute une quantité en plus",
+      "Liste plus nette : articles cochés sans ✎, étiquette ni corbeille ; tout coché → liste repliée derrière « Voir les articles cochés »",
+      "iPhone : la barre du bas ne reste plus coincée au milieu de l'écran après la fermeture du clavier",
+      "Courses, Recettes, Paramètres sur iPhone : en-tête compact et moins d'espace vide ; carte « Prochaines courses » resserrée",
+      "Fiche recette sur iPhone : la ligne d'ingrédient en cours et ses suggestions restent visibles au-dessus du clavier, suggestions juste sous le champ Produit",
+      "Fiche recette : la règle passe avant le délai ; « Seulement si imposée » n'a plus de délai à régler ; règle « 🐟 Poisson du samedi » expliquée",
+      "Plat sans ingrédients complété entre-temps : la liste de courses se met à jour toute seule, comme l'onglet Menu",
       "Ajouter un article : un seul champ avec suggestions en tapant, sinon « + Ajouter » qui l'enregistre directement dans tes articles",
       "Échanger deux repas : glisse la poignée ⇅ d'un repas sur un autre (ou touche ⇅ puis l'autre repas), quand tu modifies le menu",
       "Choix au crayon ✎ : « Restaurant en famille », « Restaurant en amoureux », « Invitation »… restent proposés quand tu commences à taper",
@@ -5860,6 +5901,8 @@ var Moteur = (function () {
     var sjc = sejourCourant(); if (sjc) doc.sejour = { id: sjc.id, nom: sjc.nom || "" };
     doc.validePar = prevJ ? (prevJ.validePar || "") : (NOM_APPAREIL || "");
     var si = platsSansIngredients(S.menu.creneaux); if (si.length) doc.sansRecettes = { plats: si, ajoutes: S.sansIngrOk === si.join("|") };
+    var srAvant = Store.menus[M.iso(debut)] && Store.menus[M.iso(debut)].sansRecettes;
+    if (doc.sansRecettes && srAvant && srAvant.faits) { var fk = {}; si.forEach(function (p) { var kp = M.norm(p); if (srAvant.faits[kp]) fk[kp] = true; }); if (Object.keys(fk).length) doc.sansRecettes.faits = fk; }
     // Menu déjà validé puis modifié : on garde la liste de référence (celle déjà achetée)
     // pour calculer le complément, et les coches des produits toujours présents.
     var prev = Store.menus[id];
@@ -7366,7 +7409,7 @@ var Moteur = (function () {
 
   /* ---------- Recettes : liste + éditeur ---------- */
   var SAISONS = [["printemps", "Printemps"], ["ete", "Été"], ["automne", "Automne"], ["hiver", "Hiver"]];
-  var TYPES_REGLE = [["aucune", "Aucune"], ["poisson", "Poisson"], ["uniquement", "Uniquement…"], ["preference", "De préférence…"], ["imposee", "Seulement si imposée"]];
+  var TYPES_REGLE = [["aucune", "Aucune"], ["poisson", "🐟 Poisson du samedi"], ["uniquement", "Uniquement…"], ["preference", "De préférence…"], ["imposee", "Seulement si imposée"]];
   var JOURS_MIN = ["samedi", "dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi"];
 
   function estRestaurant(r) { return !!r && M.norm(r.nom) === "restaurant"; }
@@ -8325,7 +8368,9 @@ var Moteur = (function () {
     var val = h("output", { class: "delai-val", text: String(rec.delai) });
     var unite = h("span", { text: rec.delai > 1 ? "semaines" : "semaine" });
     function delai(d) { rec.delai = Math.max(0, Math.min(52, (+rec.delai || 0) + d)); val.textContent = String(rec.delai); unite.textContent = rec.delai > 1 ? "semaines" : "semaine"; sale(); majApercu(); }
-    var c3 = h("section", { class: "card" }, h("span", { class: "lbl", text: "Délai minimum entre deux passages" }),
+    var c3 = f.typeRegle === "imposee"
+      ? h("section", { class: "card" }, h("span", { class: "lbl", text: "Délai minimum entre deux passages" }), h("p", { class: "status", text: "Sans objet : une recette « seulement si imposée » n'est jamais tirée au hasard, elle n'apparaît que quand tu la choisis." }))
+      : h("section", { class: "card" }, h("span", { class: "lbl", text: "Délai minimum entre deux passages" }),
       h("div", { class: "stepper" }, h("button", { type: "button", class: "icon", "aria-label": "Moins", text: "−", onclick: function () { delai(-1); } }), val, h("button", { type: "button", class: "icon", "aria-label": "Plus", text: "+", onclick: function () { delai(1); } }), unite));
 
     // Règle (obligatoire)
@@ -8353,7 +8398,7 @@ var Moteur = (function () {
       }
       c4.append(grille);
     }
-    if (f.typeRegle) c4.append(h("p", { class: "status", text: "Enregistrée comme : « " + regleTexte(f) + " »" + (f.typeRegle === "poisson" ? " — placée de préférence le samedi midi." : f.typeRegle === "imposee" ? " — jamais tirée au hasard, seulement si tu l'imposes." : "") }));
+    if (f.typeRegle) c4.append(h("p", { class: "status", text: "Enregistrée comme : « " + regleTexte(f) + " »" + (f.typeRegle === "poisson" ? " — le samedi midi, l'app choisit en priorité parmi les plats de poisson (elle les fait tourner) ; ce plat peut aussi tomber un autre jour, rarement deux poissons la même semaine. Pour le bloquer au samedi midi seulement, choisis plutôt « Uniquement… »." : f.typeRegle === "imposee" ? " — jamais tirée au hasard, seulement si tu l'imposes." : "") }));
 
     // Ingrédients
     var connus = produitsConnus();
@@ -8484,7 +8529,7 @@ var Moteur = (function () {
     }
     function majBoutonSave() { if (!f.id) save.textContent = f.veutFiche && f.ficheMaintenant ? "Créer la recette et sa fiche →" : "Créer la recette"; }
     majBoutonSave();
-    ajoute(panelRec, navFiche(f), titre, c1, cCat, c2, c3, c4, c6, c7, apercu, h("div", { class: "bar fiche-actions" }, save, note), rares.childNodes.length ? rares : null);
+    ajoute(panelRec, navFiche(f), titre, c1, cCat, c2, c4, c3, c6, c7, apercu, h("div", { class: "bar fiche-actions" }, save, note), rares.childNodes.length ? rares : null);
   }
 
   function docRecette(f, r) {
@@ -8720,7 +8765,7 @@ var Moteur = (function () {
 
   /* ---------- Onglet Courses : liste à cocher en magasin ---------- */
   var panelCourses = document.getElementById("panel-courses");
-  var masquerCoches = false;
+  var masquerCoches = false, voirCochesTout = false, voirCochesCle = null;
   // Par défaut, un article coché disparaît (on voit ce qu'il reste à prendre) ; « Annuler » rattrape un appui de travers.
   // Les articles cochés restent affichés (barrés) : une coche par erreur se défait d'un simple toucher.
   var coches = {}, cochesSemaine = null, fileEcriture = Promise.resolve();
@@ -9114,8 +9159,10 @@ var Moteur = (function () {
     return a.a >= b.b;
   }
   /* Repère les articles de la liste déjà à la maison ; coche une fois ceux qui sont couverts (on peut décocher). */
+  var maisonVue = {};
   function appliquerMaison(id, doc, idx) {
     var st = stockMaisonPour(id), info = {};
+    maisonVue = info;
     if (!st) return info;
     var deja = doc.maison || {}, patchC = {}, patchM = {}, n = 0;
     idx.ordre.forEach(function (k) {
@@ -9124,6 +9171,14 @@ var Moteur = (function () {
       var couvre = stockCouvre(x, l.quantite);
       info[k] = { de: st.de, qte: x.qte, couvre: couvre };
       if (couvre && !deja[k]) { coches[k] = true; patchC[k] = true; patchM[k] = true; n++; }
+    });
+    // Articles « en plus » (menu changé après les courses) : s'ils sont à la maison, rien à racheter.
+    complementDe(doc).plus.forEach(function (l) {
+      var x = st.m[M.norm(l.produit)], kk = "plus:" + l.k;
+      if (!x) return;
+      var couvre = stockCouvre(x, l.quantite);
+      info[kk] = { de: st.de, qte: x.qte, couvre: couvre, plus: true };
+      if (couvre && !deja[kk]) { coches[kk] = true; patchC[kk] = true; patchM[kk] = true; n++; }
     });
     if (n) {
       doc.maison = Object.assign({}, deja, patchM);
@@ -9148,9 +9203,9 @@ var Moteur = (function () {
       var z = h("section", { class: "prochaines fini" });
       if (id >= auj) {
         z.append(h("p", { class: "pc-titre" }, h("b", { text: "🛒 Prochaines courses" }), h("small", { text: " · " + libelleCourses(M.fromIso(nx)) })));
-        if (dN && dN.courses) z.append(h("div", { class: "bar" }, h("button", { type: "button", class: "btn primary", text: "Voir la liste (" + jourCrtDate(M.fromIso(nx)) + " → " + jourCrtDate(M.fromIso(dN.fin || nx)) + ") →", onclick: function () { aller(nx); } })));
-        else z.append(h("p", { class: "pc-sous", text: "Le menu de la semaine suivante n'est pas encore validé : la liste se prépare avec lui." }),
-          h("div", { class: "bar" }, h("button", { type: "button", class: "btn primary", text: "Préparer le menu suivant →", onclick: function () { aller(nx, "prep"); } })));
+        if (dN && dN.courses) z.append(h("div", { class: "pc-ligne" }, h("span", { class: "pc-sous", text: "Repas du " + jourCrtDate(M.fromIso(nx)) + " → " + jourCrtDate(M.fromIso(dN.fin || nx)) }), h("button", { type: "button", class: "btn primary pc-btn", text: "Voir la liste →", onclick: function () { aller(nx); } })));
+        else z.append(h("p", { class: "pc-sous", text: "Menu de la semaine suivante pas encore validé : la liste se fera avec lui." }),
+          h("div", { class: "pc-ligne" }, h("span"), h("button", { type: "button", class: "btn primary pc-btn", text: "Préparer le menu →", onclick: function () { aller(nx, "prep"); } })));
       }
       if (reste) z.append(h("p", { class: "pc-plus", text: "➕ " + reste + " article" + (reste > 1 ? "s" : "") + " en plus à acheter : le menu a changé après tes courses (ci-dessous)." }));
       return z;
@@ -9200,9 +9255,9 @@ var Moteur = (function () {
     function dansDe(l) { var x = (doc.dans || {})[l.k]; return x && LN[x] ? x : ""; }
     comp = { plus: comp.plus.filter(function (l) { return !dansDe(l); }), moins: comp.moins.filter(function (l) { return !dansDe(l); }) };
     panelCourses.append(selecteurListes(id, doc, lids, LN, lignes, dansDe));
-    var nMaison = Object.keys(maisonInfo).length;
+    var nMaison = Object.keys(maisonInfo).filter(function (k) { return idx.m[k]; }).length;
     if (nMaison && !listeVue) {
-      var mk = Object.keys(maisonInfo), de0 = maisonInfo[mk[0]].de;
+      var mk = Object.keys(maisonInfo).filter(function (k) { return idx.m[k]; }), de0 = maisonInfo[mk[0]].de;
       panelCourses.append(h("details", { class: "maison-avis" },
         h("summary", null, h("b", { text: "🏠 " + nMaison + " article" + (nMaison > 1 ? "s" : "") + " déjà à la maison" }), (nMaison > 1 ? " · achetés" : " · acheté") + " pour la semaine du " + M.fr(M.fromIso(de0)).slice(0, 5) + (nMaison > 1 ? ", pas utilisés" : ", pas utilisé")),
         h("ul", null, mk.map(function (k) { var x = maisonInfo[k], l = idx.m[k]; return h("li", null, h("b", { text: majuscule(l.produit) }), " · " + (x.couvre ? "coché d'office" : (x.qte || "une partie") + " à la maison, le reste à acheter")); })),
@@ -9392,7 +9447,11 @@ var Moteur = (function () {
       fileEcriture = fileEcriture.then(function () { return Store.updateMenu(id, patch); }).catch(function () {});
       if (!doc.placardPlus) doc.placardPlus = {}; doc.placardPlus[n] = true; renderCoursesOnglet();
     }));
-    groupeParRayon(lignes).forEach(function (grp) {
+    var cleRepli = id + "|" + (listeVue || "") + "|" + ongletLieu;
+    if (voirCochesCle !== cleRepli) { voirCochesCle = cleRepli; voirCochesTout = false; }
+    var replie = !selMode && !voirCochesTout && lignes.length > 0 && lignes.every(function (l) { return coches[l.k]; });
+    if (replie) panelCourses.append(h("button", { type: "button", class: "voir-coches", text: "Voir les " + lignes.length + " article" + (lignes.length > 1 ? "s" : "") + " cochés ▾", onclick: function () { voirCochesTout = true; renderCoursesOnglet(); } }));
+    groupeParRayon(replie ? [] : lignes).forEach(function (grp) {
       var visibles = grp.lignes.filter(function (l) { return selMode || !(masquerCoches && coches[l.k]); });
       if (!visibles.length) return;
       var restant = grp.lignes.filter(function (l) { return !coches[l.k]; }).length;
@@ -9430,8 +9489,8 @@ var Moteur = (function () {
                 fileEcriture = fileEcriture.then(function () { return Store.updateMenu(id, patch); }).catch(function () {});
                 renderCoursesOnglet();
               } })) : null, l.detailAchat ? h("small", { class: "detail-achat", text: l.detailAchat }) : null,
-            maisonInfo[l.k] ? h("small", { class: "detail-maison", text: maisonInfo[l.k].couvre ? "🏠 déjà à la maison" : "🏠 " + (maisonInfo[l.k].qte || "une partie") + " déjà à la maison" }) : null),
-          h("span", { class: "qty" }, boutonCrayonCourses(id, l), l.quantite || "", l.aj ? h("button", { type: "button", class: "icon aj-x", "aria-label": "Retirer " + l.produit, text: "✕", onclick: function (e) {
+            maisonInfo[l.k] ? h("small", { class: "detail-maison", text: "🏠 " + (maisonInfo[l.k].qte || (maisonInfo[l.k].couvre ? l.quantite : "") || "une partie") + " déjà à la maison" }) : null),
+          h("span", { class: "qty" }, maisonInfo[l.k] ? boutonCrayonMaison(id, l, maisonInfo[l.k]) : boutonCrayonCourses(id, l), maisonInfo[l.k] ? qteMaisonTxt(doc, l, maisonInfo[l.k]) : (l.quantite || ""), l.aj ? h("button", { type: "button", class: "icon aj-x", "aria-label": "Retirer " + l.produit, text: "✕", onclick: function (e) {
             e.preventDefault(); e.stopPropagation();
             var doc0 = Store.menus[id], ancien = doc0.ajouts && !Array.isArray(doc0.ajouts) && doc0.ajouts[l.aj];
             var champ = ancien ? "ajouts" : "ajoutsRapides", patch = {}; patch[champ] = {}; patch[champ][l.aj] = null;
@@ -9469,6 +9528,16 @@ var Moteur = (function () {
     if (!total) panelCourses.append(h("p", { class: "empty", text: ongletLieu === "magasin" ? "Rien à prendre en magasin : touche l'étiquette « 🚗 Drive » d'un article pour l'envoyer ici." : ongletLieu === "drive" ? "Rien au drive cette semaine." : "Liste vide." }));
 
     (doc.coursesFetes || []).forEach(function (lf) { panelCourses.append(blocListeFete(id, lf)); });
+    // Un plat « sans ingrédients » a été complété depuis (fiche recette) : on recalcule la liste, comme l'onglet Menu.
+    if (doc.sansRecettes && doc.sansRecettes.plats && doc.sansRecettes.plats.length && S && S.stage === "valide" && M.iso(debut) === id) {
+      var encoreSI = platsSansIngredients(doc.creneaux || []), completes = doc.sansRecettes.plats.filter(function (p) { return encoreSI.indexOf(p) === -1; });
+      if (completes.length) {
+        setTimeout(function () {
+          revaliderSemaine("Ingrédients de « " + completes.join(" », « ") + " » ajoutés à la liste.");
+          if (ongletActif === "courses") renderCoursesOnglet();
+        }, 0);
+      }
+    }
     if (doc.sansRecettes && doc.sansRecettes.plats && doc.sansRecettes.plats.length) panelCourses.append(blocSansRecettes(id, doc));
 
   }
@@ -9735,6 +9804,38 @@ var Moteur = (function () {
     });
     return sec;
   }
+  function fmtNb(x) { return String(Math.round(x * 100) / 100).replace(".", ","); }
+  /* Ce qu'il reste à acheter pour une ligne dont une partie est déjà à la maison. */
+  function resteApresMaison(l, mi) {
+    if (mi.couvre) return "";
+    var b = lireQte(l.quantite), a = lireQte(mi.qte);
+    if (a && b && (a.u || "") === (b.u || "") && b.b > a.a) return fmtNb(b.b - a.a) + (b.u ? " " + b.u : "");
+    return l.quantite || "";
+  }
+  function qteMaisonTxt(doc, l, mi) {
+    var plus = (doc.maisonPlus || {})[l.k], reste = resteApresMaison(l, mi);
+    if (plus) return reste ? reste + " + " + plus : "+ " + plus;
+    return reste;
+  }
+  /* ✎ sur un article déjà à la maison : la quantité de la maison ne bouge pas, on saisit ce qu'il faut en plus. */
+  function boutonCrayonMaison(id, l, mi) {
+    var b = h("button", { type: "button", class: "qty-crayon", text: "✎", "aria-label": "Ajouter une quantité en plus de " + l.produit, title: "Quantité en plus à acheter" });
+    b.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var doc0 = Store.menus[id], avant = (doc0.maisonPlus || {})[l.k] || "";
+      editeurQte(b.parentNode, avant, function (nq) {
+        nq = (nq || "").trim(); if (nq === "0") nq = "";
+        var patch = { maisonPlus: {} }; patch.maisonPlus[l.k] = nq || null;
+        if (!doc0.maisonPlus) doc0.maisonPlus = {}; doc0.maisonPlus[l.k] = nq || null;
+        fileEcriture = fileEcriture.then(function () { return Store.updateMenu(id, patch); }).catch(function () {});
+        // En plus à acheter → l'article redevient à prendre ; plus rien en plus et tout est à la maison → coché.
+        var c = {}; c[l.k] = nq ? false : !!mi.couvre;
+        if (!!coches[l.k] !== c[l.k]) { coches[l.k] = c[l.k]; ecrireCoches(id, c); }
+        renderCoursesOnglet();
+      });
+    });
+    return b;
+  }
   function boutonCrayonCourses(id, l) {
     var b = h("button", { type: "button", class: "qty-crayon", text: "✎", "aria-label": "Modifier la quantité de " + l.produit, title: "Modifier la quantité" });
     b.addEventListener("click", function (e) {
@@ -9798,7 +9899,8 @@ var Moteur = (function () {
         var ck = "plus:" + l.k, cb = h("input", { type: "checkbox", id: "shop-" + ck, checked: !!coches[ck] });
         var info = l.etat === "nouveau" ? "Nouveau" : l.etat === "hausse" ? "Déjà prévu : " + l.avant : "Avant : " + (l.avant || "sans quantité");
         sec.append(h("label", { class: "shop-item" + (coches[ck] ? " done" : ""), for: "shop-" + ck }, cb,
-          h("span", { class: "nm" }, l.produit, h("small", { class: "cp-info", text: M.CAT_NAMES[l.categorie] + " · " + info })),
+          h("span", { class: "nm" }, l.produit, h("small", { class: "cp-info", text: M.CAT_NAMES[l.categorie] + " · " + info }),
+            maisonVue[ck] ? h("small", { class: "detail-maison", text: "🏠 " + (maisonVue[ck].qte || l.quantite) + " déjà à la maison" }) : null),
           h("span", { class: "qty", text: l.quantite })));
         cb.addEventListener("change", function () {
           coches[ck] = cb.checked; var p = {}; p[ck] = cb.checked;
@@ -14256,5 +14358,61 @@ loadFonts().then(refresh);
 </script>
 
 
+<script>
+/* Barre du bas recalée sur l'écran réel (bug iOS : après le clavier, la page « oublie » sa vraie hauteur). */
+(function () {
+  var v = window.visualViewport; if (!v) return;
+  var root = document.documentElement, t = null;
+  function recaler() {
+    // Écran réel plus grand que la page « vue » par iOS → on descend d'autant ce qui est fixé en bas.
+    var d = Math.round(v.height + v.offsetTop - window.innerHeight);
+    root.style.setProperty("--decal-bas", d > 1 ? d + "px" : "0px");
+  }
+  function plusTard() { clearTimeout(t); t = setTimeout(function () { recaler(); }, 120); }
+  v.addEventListener("resize", recaler); v.addEventListener("scroll", recaler);
+  window.addEventListener("resize", plusTard); window.addEventListener("orientationchange", plusTard);
+  window.addEventListener("pageshow", plusTard);
+  document.addEventListener("visibilitychange", plusTard);
+  // Clavier refermé : on pousse iOS à recalculer la hauteur, puis on vérifie.
+  document.addEventListener("focusout", function (e) {
+    if (!e.target || !e.target.matches || !e.target.matches("input, textarea, select")) return;
+    setTimeout(function () {
+      if (document.activeElement && document.activeElement.matches && document.activeElement.matches("input, textarea, select")) return;
+      window.scrollTo(window.scrollX, window.scrollY); recaler();
+    }, 280);
+  });
+  recaler();
+})();
+</script>
+<script>
+/* Fiche recette : garder la ligne d'ingrédient (et ses suggestions) visible au-dessus du clavier. */
+(function () {
+  var v = window.visualViewport, t = null;
+  function haut() { return v ? v.offsetTop : 0; }
+  function bas() { return v ? v.offsetTop + v.height : window.innerHeight; }
+  function recaler(row, avecSugg) {
+    if (!row || !document.body.contains(row)) return;
+    var champ = row.querySelector("input.ing-produit") || row, r = champ.getBoundingClientRect();
+    var sugg = row.querySelector(".ing-etat.sugg"), fin = sugg ? sugg.getBoundingClientRect().bottom : r.bottom;
+    var marge = 84, dy = 0;
+    var hv = bas() - haut();
+    // Le champ remonte en haut de la partie visible dès qu'il est trop bas : la place sous lui sert aux suggestions.
+    if (r.top < haut() + 48 || r.top > haut() + hv * 0.4 || fin > bas() - 10) dy = r.top - (haut() + marge);
+    if (Math.abs(dy) > 4) window.scrollBy({ top: dy, behavior: "smooth" });
+  }
+  function ligneActive() { var a = document.activeElement; return a && a.closest ? a.closest(".ing-row") : null; }
+  document.addEventListener("focusin", function (e) {
+    var row = e.target && e.target.closest && e.target.closest(".ing-row:not(.ing-head)");
+    if (!row || !e.target.matches("input")) return;
+    clearTimeout(t); t = setTimeout(function () { recaler(row); }, 320);    // le temps que le clavier monte
+  });
+  document.addEventListener("input", function (e) {
+    if (!e.target.matches || !e.target.matches(".ing-row input.ing-produit")) return;
+    var row = e.target.closest(".ing-row");
+    requestAnimationFrame(function () { recaler(row, true); });
+  });
+  if (v) v.addEventListener("resize", function () { var row = ligneActive(); if (row) { clearTimeout(t); t = setTimeout(function () { recaler(row); }, 60); } });
+})();
+</script>
 </body>
 </html>
